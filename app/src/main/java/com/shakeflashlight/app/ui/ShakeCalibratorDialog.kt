@@ -38,8 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,14 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shakeflashlight.app.sensor.ShakeCalibrationListener
 import com.shakeflashlight.app.sensor.ShakeDetectorEngine
-import com.shakeflashlight.app.ui.theme.AmberBright
-import com.shakeflashlight.app.ui.theme.AmberGlow
-import com.shakeflashlight.app.ui.theme.DarkBackground
-import com.shakeflashlight.app.ui.theme.DarkSurface
-import com.shakeflashlight.app.ui.theme.DarkSurfaceVariant
-import com.shakeflashlight.app.ui.theme.EmeraldActive
-import com.shakeflashlight.app.ui.theme.TextPrimary
-import com.shakeflashlight.app.ui.theme.TextSecondary
+import com.shakeflashlight.app.ui.theme.AppTheme
+import com.shakeflashlight.app.ui.theme.FastEaseOut
 import kotlin.math.roundToInt
 
 @Composable
@@ -66,6 +60,8 @@ fun ShakeCalibratorDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
+    val semantic = AppTheme.semantic
 
     var liveMps2 by remember { mutableFloatStateOf(0f) }
     var peakMps2 by remember { mutableFloatStateOf(0f) }
@@ -94,12 +90,12 @@ fun ShakeCalibratorDialog(
 
     val liveFraction by animateFloatAsState(
         targetValue = (liveMps2 / 30f).coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 80),
+        animationSpec = tween(durationMillis = 80, easing = FastEaseOut),
         label = "liveShakeMeter"
     )
     val peakFraction by animateFloatAsState(
         targetValue = (peakMps2 / 30f).coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 140),
+        animationSpec = tween(durationMillis = 150, easing = FastEaseOut),
         label = "peakShakeMeter"
     )
 
@@ -113,20 +109,22 @@ fun ShakeCalibratorDialog(
             dismissOnBackPress = true,
             dismissOnClickOutside = false
         ),
-        containerColor = DarkSurface,
+        containerColor = colorScheme.surfaceContainer,
+        titleContentColor = colorScheme.onSurface,
+        textContentColor = colorScheme.onSurfaceVariant,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Rounded.Sensors,
                     contentDescription = null,
-                    tint = AmberBright,
-                    modifier = Modifier.size(24.dp)
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Calibrar agitación",
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colorScheme.onSurface
                 )
             }
         },
@@ -136,21 +134,21 @@ fun ShakeCalibratorDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Agita el teléfono como quieres encender la linterna. La linterna está pausada mientras pruebas.",
+                    text = "Agita el teléfono como quieres encender la linterna. La linterna queda en pausa mientras pruebas.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                    textAlign = TextAlign.Center
+                    color = colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Start
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Live force meter card
+                // Live force meter panel
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = DarkBackground,
+                    shape = RoundedCornerShape(14.dp),
+                    color = colorScheme.surfaceContainerLow,
                     border = BorderStroke(
                         1.dp,
-                        if (hasCapturedShake) EmeraldActive.copy(alpha = 0.55f) else DarkSurfaceVariant
+                        if (hasCapturedShake) semantic.success else colorScheme.outlineVariant
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -166,50 +164,47 @@ fun ShakeCalibratorDialog(
                             Text(
                                 text = "Sensor en vivo",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = TextSecondary
+                                color = colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "%.1f m/s²".format(liveMps2),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AmberBright
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                color = colorScheme.primary
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                        // Layered bar: peak ghost + live active bar
+                        // Layered bar animated in Draw phase via graphicsLayer (no layout churn)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(14.dp)
+                                .height(12.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(DarkSurfaceVariant)
+                                .background(colorScheme.surfaceContainerHigh)
                         ) {
-                            // Peak indicator fill
-                            if (peakFraction > 0.01f) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(peakFraction)
-                                        .fillMaxHeight()
-                                        .clip(RoundedCornerShape(50))
-                                        .background(AmberGlow.copy(alpha = 0.35f))
-                                )
-                            }
-                            // Live reading bar
-                            if (liveFraction > 0.01f) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(liveFraction)
-                                        .fillMaxHeight()
-                                        .clip(RoundedCornerShape(50))
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                colors = listOf(EmeraldActive, AmberGlow, AmberBright)
-                                            )
-                                        )
-                                )
-                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .fillMaxHeight()
+                                    .graphicsLayer {
+                                        transformOrigin = TransformOrigin(0f, 0.5f)
+                                        scaleX = peakFraction
+                                    }
+                                    .background(colorScheme.primary.copy(alpha = 0.28f))
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .fillMaxHeight()
+                                    .graphicsLayer {
+                                        transformOrigin = TransformOrigin(0f, 0.5f)
+                                        scaleX = liveFraction
+                                    }
+                                    .background(
+                                        if (hasCapturedShake) semantic.success else colorScheme.primary
+                                    )
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -218,13 +213,13 @@ fun ShakeCalibratorDialog(
                             Text(
                                 text = "Esperando tu agitación...",
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextSecondary
+                                color = colorScheme.onSurface
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Mueve la muñeca con firmeza para detectar tu nivel",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary.copy(alpha = 0.8f),
+                                color = colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         } else {
@@ -233,22 +228,22 @@ fun ShakeCalibratorDialog(
 
                             Text(
                                 text = "Nivel detectado: ${sensitivityLabel(recommendedSensitivity)} ($detectedPercent%)",
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldActive,
+                                color = semantic.success,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Fuerza pico medida: %.1f m/s²".format(peakMps2),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextPrimary
+                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                color = colorScheme.onSurface
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Actual: ${sensitivityLabel(currentSensitivity)} ($currentPercent%)  →  Nuevo: ${sensitivityLabel(recommendedSensitivity)} ($detectedPercent%)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary,
+                                text = "Actual: ${sensitivityLabel(currentSensitivity)} ($currentPercent%) → Nuevo: ${sensitivityLabel(recommendedSensitivity)} ($detectedPercent%)",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -256,24 +251,23 @@ fun ShakeCalibratorDialog(
                 }
 
                 if (hasCapturedShake) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = {
                             peakMps2 = 0f
                             liveMps2 = 0f
                             hasCapturedShake = false
                         },
-                        border = BorderStroke(1.dp, DarkSurfaceVariant),
-                        shape = RoundedCornerShape(10.dp)
+                        border = BorderStroke(1.dp, colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = null,
-                            tint = TextSecondary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Probar otra vez", color = TextPrimary)
+                        Text("Probar otra vez")
                     }
                 }
             }
@@ -283,17 +277,17 @@ fun ShakeCalibratorDialog(
                 onClick = { onSaveSensitivity(recommendedSensitivity) },
                 enabled = hasCapturedShake,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = AmberGlow,
-                    contentColor = Color(0xFF1A1200)
+                    containerColor = colorScheme.primary,
+                    contentColor = colorScheme.onPrimary
                 ),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Guardar nivel", fontWeight = FontWeight.SemiBold)
+                Text("Guardar nivel")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = TextSecondary)
+                Text("Cancelar")
             }
         }
     )

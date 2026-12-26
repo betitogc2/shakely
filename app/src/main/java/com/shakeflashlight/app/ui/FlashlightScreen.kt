@@ -2,12 +2,13 @@ package com.shakeflashlight.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,25 +18,28 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.BatteryAlert
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FlashlightOff
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ScreenRotationAlt
 import androidx.compose.material.icons.rounded.Sensors
@@ -45,14 +49,15 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -60,6 +65,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,26 +76,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shakeflashlight.app.data.PreferencesRepository
 import com.shakeflashlight.app.data.UserSettings
-import com.shakeflashlight.app.ui.theme.AmberBright
-import com.shakeflashlight.app.ui.theme.AmberGlow
-import com.shakeflashlight.app.ui.theme.DarkBackground
-import com.shakeflashlight.app.ui.theme.DarkSurface
-import com.shakeflashlight.app.ui.theme.DarkSurfaceVariant
-import com.shakeflashlight.app.ui.theme.EmeraldActive
-import com.shakeflashlight.app.ui.theme.ErrorCoral
-import com.shakeflashlight.app.ui.theme.TextPrimary
-import com.shakeflashlight.app.ui.theme.TextSecondary
+import com.shakeflashlight.app.ui.theme.AppTheme
+import com.shakeflashlight.app.ui.theme.FastEaseOut
+import com.shakeflashlight.app.ui.theme.rememberReducedMotion
+import com.shakeflashlight.app.ui.theme.tactilePressScale
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FlashlightScreen(
     isTorchOn: Boolean,
@@ -96,6 +102,7 @@ fun FlashlightScreen(
     remainingAutoOffSeconds: Int?,
     lastError: String?,
     needsNotificationPermission: Boolean,
+    isIgnoringBatteryOptimizations: Boolean,
     settings: UserSettings,
     onToggleTorch: () -> Unit,
     onToggleShakeDetection: (Boolean) -> Unit,
@@ -111,494 +118,455 @@ fun FlashlightScreen(
     onOpenBatterySettings: () -> Unit,
     onDismissError: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
-    var showCalibrator by remember { mutableStateOf(false) }
+    val colorScheme = MaterialTheme.colorScheme
+    val semantic = AppTheme.semantic
+    val reducedMotion = rememberReducedMotion()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    Column(
+    var showCalibrator by remember { mutableStateOf(false) }
+    var showAboutSheet by remember { mutableStateOf(false) }
+
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .background(DarkBackground)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(scrollState)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(
-                    text = "Shakely",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                Text(
-                    text = "Agita dos veces rápido para alternar",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-            }
-
-            ServiceStatusBadge(isActive = isServiceRunning)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Notification permission notice on Android 13+
-        AnimatedVisibility(visible = needsNotificationPermission) {
-            BannerCard(
-                icon = Icons.Rounded.NotificationsActive,
-                accentColor = AmberGlow,
-                title = "Permiso de notificaciones recomendado",
-                message = "Permite notificaciones para mantener el servicio activo en segundo plano y controlar la linterna desde la pantalla bloqueada.",
-                actionLabel = "Permitir",
-                onAction = onRequestNotificationPermission
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        // Error banner if flash is unavailable or in use
-        AnimatedVisibility(visible = !hasFlash || lastError != null) {
-            BannerCard(
-                icon = Icons.Rounded.WarningAmber,
-                accentColor = ErrorCoral,
-                title = if (!hasFlash) "Sin flash LED detectado" else "Aviso de linterna",
-                message = lastError ?: "Este dispositivo no reporta un flash LED compatible.",
-                actionLabel = if (lastError != null) "Cerrar" else null,
-                onAction = onDismissError
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Central tactile flashlight power button
-        FlashlightPowerButton(
-            isTorchOn = isTorchOn,
-            enabled = hasFlash,
-            onClick = onToggleTorch
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Text(
-            text = if (isTorchOn) "ENCENDIDA" else "APAGADA",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 2.sp,
-            color = if (isTorchOn) AmberBright else TextSecondary
-        )
-
-        // Live auto-off countdown pill when torch is ON and timer is running
-        AnimatedVisibility(visible = isTorchOn && remainingAutoOffSeconds != null) {
-            val seconds = remainingAutoOffSeconds ?: 0
-            Spacer(modifier = Modifier.height(10.dp))
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = DarkSurface,
-                border = BorderStroke(1.dp, AmberGlow.copy(alpha = 0.45f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Timer,
-                        contentDescription = null,
-                        tint = AmberBright,
-                        modifier = Modifier.size(16.dp)
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = colorScheme.background,
+        topBar = {
+            TopAppBar(
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = colorScheme.background,
+                    scrolledContainerColor = colorScheme.surfaceContainer,
+                    titleContentColor = colorScheme.onSurface,
+                    actionIconContentColor = colorScheme.onSurfaceVariant
+                ),
+                title = {
+                    Column {
+                        Text(
+                            text = "Shakely",
+                            style = MaterialTheme.typography.headlineSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "Agita dos veces para alternar",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                },
+                actions = {
+                    ServiceStatusPill(
+                        isActive = isServiceRunning && isIgnoringBatteryOptimizations,
+                        label = when {
+                            !isServiceRunning -> "Pausado"
+                            !isIgnoringBatteryOptimizations -> "Batería"
+                            else -> "Activo"
+                        },
+                        isWarning = isServiceRunning && !isIgnoringBatteryOptimizations
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Se apaga en ${formatCountdown(seconds)}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = TextPrimary
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    TextButton(onClick = onResetAutoOffTimer) {
+                    IconButton(onClick = { showAboutSheet = true }) {
                         Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Reiniciar temporizador",
-                            tint = AmberBright,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "Reiniciar",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AmberBright
+                            imageVector = Icons.Rounded.Info,
+                            contentDescription = "Acerca de, novedades y créditos"
                         )
                     }
                 }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Background Shake Detection Card
-        SettingsCard {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ScreenRotationAlt,
-                        contentDescription = null,
-                        tint = if (settings.shakeDetectionEnabled) EmeraldActive else TextSecondary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Detección al agitar",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "Activa en segundo plano y con pantalla apagada",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Switch(
-                    checked = settings.shakeDetectionEnabled,
-                    onCheckedChange = onToggleShakeDetection,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = EmeraldActive
-                    )
-                )
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 14.dp),
-                color = DarkSurfaceVariant
             )
-
-            // Sensitivity slider
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Sensibilidad",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
-                )
-                Text(
-                    text = sensitivityLabel(settings.sensitivity),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = AmberBright,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-
-            Slider(
-                value = settings.sensitivity,
-                onValueChange = onSensitivityChange,
-                valueRange = 0f..1f,
-                colors = SliderDefaults.colors(
-                    thumbColor = AmberBright,
-                    activeTrackColor = AmberGlow,
-                    inactiveTrackColor = DarkSurfaceVariant
-                )
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Agitar fuerte",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
-                )
-                Text(
-                    text = "Agitar suave",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedButton(
-                onClick = { showCalibrator = true },
-                border = BorderStroke(1.dp, AmberGlow.copy(alpha = 0.55f)),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Sensors,
-                    contentDescription = null,
-                    tint = AmberBright,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Calibrar agitando el teléfono",
-                    color = AmberBright,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Auto-off Timer Card
-        SettingsCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Timer,
-                    contentDescription = null,
-                    tint = AmberGlow,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = "Apagado automático",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = "Ahorra batería si olvidas apagar la linterna",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                PreferencesRepository.AUTO_OFF_OPTIONS_SECONDS.forEach { seconds ->
-                    val selected = settings.autoOffSeconds == seconds
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onAutoOffChange(seconds) },
-                        label = { Text(formatAutoOffOption(seconds)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = AmberGlow.copy(alpha = 0.2f),
-                            selectedLabelColor = AmberBright,
-                            containerColor = DarkSurfaceVariant,
-                            labelColor = TextSecondary
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = Color.Transparent,
-                            selectedBorderColor = AmberGlow
-                        )
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Extra preferences card (Pocket Protection + Vibration + Boot)
-        SettingsCard {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = if (settings.pocketDetectionEnabled) EmeraldActive else TextSecondary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Protección de bolsillo",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "Evita encender la linterna dentro del bolsillo o mochila",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Switch(
-                    checked = settings.pocketDetectionEnabled,
-                    onCheckedChange = onTogglePocketDetection,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = EmeraldActive
-                    )
-                )
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 12.dp),
-                color = DarkSurfaceVariant
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Vibration,
-                        contentDescription = null,
-                        tint = AmberGlow,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Vibración al alternar",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "Confirmación táctil al encender o apagar",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                    }
-                }
-                Switch(
-                    checked = settings.vibrationEnabled,
-                    onCheckedChange = onToggleVibration,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = AmberGlow
-                    )
-                )
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 12.dp),
-                color = DarkSurfaceVariant
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Iniciar al encender el teléfono",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = "Reactiva la detección automáticamente tras reiniciar",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Switch(
-                    checked = settings.startOnBoot,
-                    onCheckedChange = onToggleStartOnBoot,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = AmberGlow
-                    )
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Battery optimization guidance card
-        Card(
-            onClick = onOpenBatterySettings,
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            border = BorderStroke(1.dp, DarkSurfaceVariant),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.BatterySaver,
-                    contentDescription = null,
-                    tint = TextSecondary,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Evitar cierre en segundo plano",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = "Si el sistema detiene la detección al bloquear la pantalla, toca aquí para desactivar la restricción de batería.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Credits footer
-        Column(
+    ) { innerPadding ->
+        LazyColumn(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
+                .fillMaxSize()
+                .consumeWindowInsets(innerPadding),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = innerPadding.calculateTopPadding() + 8.dp,
+                bottom = innerPadding.calculateBottomPadding() + 24.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Shakely v1.1.2",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = TextSecondary
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = "Creada por betitogc2 • Desarrollada con IA",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary.copy(alpha = 0.78f),
-                textAlign = TextAlign.Center
-            )
+            // Error banner if flash is unavailable or in use
+            if (!hasFlash || lastError != null) {
+                item(key = "error_banner", contentType = "banner") {
+                    AlertBanner(
+                        icon = Icons.Rounded.WarningAmber,
+                        containerColor = colorScheme.errorContainer,
+                        contentColor = colorScheme.onErrorContainer,
+                        actionContainerColor = colorScheme.error,
+                        actionContentColor = colorScheme.onError,
+                        title = if (!hasFlash) "Sin flash LED detectado" else "Aviso de linterna",
+                        message = lastError ?: "Este dispositivo no reporta un flash LED compatible.",
+                        actionLabel = if (lastError != null) "Cerrar" else null,
+                        onAction = onDismissError
+                    )
+                }
+            }
+
+            // Notification permission notice on Android 13+
+            if (needsNotificationPermission) {
+                item(key = "notif_banner", contentType = "banner") {
+                    AlertBanner(
+                        icon = Icons.Rounded.NotificationsActive,
+                        containerColor = semantic.warningContainer,
+                        contentColor = semantic.onWarningContainer,
+                        actionContainerColor = semantic.warning,
+                        actionContentColor = semantic.onWarning,
+                        title = "Permiso de notificaciones recomendado",
+                        message = "Permite notificaciones para mantener el sensor activo en segundo plano y encender con la pantalla bloqueada.",
+                        actionLabel = "Permitir",
+                        onAction = onRequestNotificationPermission
+                    )
+                }
+            }
+
+            // Live battery optimization alert (homologated with SimWall)
+            if (!isIgnoringBatteryOptimizations) {
+                item(key = "battery_banner", contentType = "banner") {
+                    AlertBanner(
+                        icon = Icons.Rounded.BatteryAlert,
+                        containerColor = colorScheme.errorContainer,
+                        contentColor = colorScheme.onErrorContainer,
+                        actionContainerColor = colorScheme.error,
+                        actionContentColor = colorScheme.onError,
+                        title = "Protección de batería pendiente",
+                        message = "Android puede detener el sensor al bloquear la pantalla. Toca el botón y elige Batería → Sin restricciones.",
+                        actionLabel = "Quitar restricción",
+                        onAction = onOpenBatterySettings
+                    )
+                }
+            }
+
+            // Hero tactile flashlight control
+            item(key = "hero_control", contentType = "hero") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    FlashlightPowerButton(
+                        isTorchOn = isTorchOn,
+                        enabled = hasFlash,
+                        reducedMotion = reducedMotion,
+                        onClick = onToggleTorch
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Text(
+                        text = if (isTorchOn) "Linterna encendida" else "Linterna apagada",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (isTorchOn) colorScheme.primary else colorScheme.onSurfaceVariant
+                    )
+
+                    AnimatedVisibility(
+                        visible = isTorchOn && remainingAutoOffSeconds != null,
+                        enter = fadeIn(tween(180, easing = FastEaseOut)) +
+                            scaleIn(initialScale = 0.95f, animationSpec = tween(180, easing = FastEaseOut)) +
+                            expandVertically(tween(180, easing = FastEaseOut)),
+                        exit = fadeOut(tween(140)) + shrinkVertically(tween(140))
+                    ) {
+                        val seconds = remainingAutoOffSeconds ?: 0
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colorScheme.primaryContainer,
+                            modifier = Modifier.padding(top = 10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Timer,
+                                    contentDescription = null,
+                                    tint = colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Se apaga en ${formatCountdown(seconds)}",
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = colorScheme.onPrimaryContainer
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                TextButton(onClick = onResetAutoOffTimer) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Refresh,
+                                        contentDescription = "Reiniciar temporizador",
+                                        tint = colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Reiniciar",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Shake Detection & Sensitivity Card
+            item(key = "shake_card", contentType = "settings_card") {
+                SectionCard {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.ScreenRotationAlt,
+                        iconTint = if (settings.shakeDetectionEnabled) semantic.success else colorScheme.onSurfaceVariant,
+                        title = "Detección al agitar",
+                        subtitle = "Activa en segundo plano y con pantalla apagada",
+                        checked = settings.shakeDetectionEnabled,
+                        checkedTrackColor = semantic.success,
+                        checkedThumbColor = semantic.onSuccess,
+                        onCheckedChange = onToggleShakeDetection
+                    )
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 14.dp),
+                        color = colorScheme.outlineVariant
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Sensibilidad",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colorScheme.onSurface
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = sensitivityLabel(settings.sensitivity),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    Slider(
+                        value = settings.sensitivity,
+                        onValueChange = onSensitivityChange,
+                        valueRange = 0f..1f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = colorScheme.primary,
+                            activeTrackColor = colorScheme.primary,
+                            inactiveTrackColor = colorScheme.surfaceContainerHigh
+                        )
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Agitar fuerte",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Agitar suave",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    val calibrateInteraction = remember { MutableInteractionSource() }
+                    OutlinedButton(
+                        onClick = { showCalibrator = true },
+                        interactionSource = calibrateInteraction,
+                        border = BorderStroke(1.dp, colorScheme.primary.copy(alpha = 0.55f)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .tactilePressScale(calibrateInteraction, reducedMotion = reducedMotion)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Sensors,
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Calibrar agitando el teléfono",
+                            color = colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+
+            // Auto-off Timer Card
+            item(key = "auto_off_card", contentType = "settings_card") {
+                SectionCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.Timer,
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "Apagado automático",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Ahorra batería si olvidas apagar la linterna",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        PreferencesRepository.AUTO_OFF_OPTIONS_SECONDS.forEach { seconds ->
+                            val selected = settings.autoOffSeconds == seconds
+                            FilterChip(
+                                selected = selected,
+                                onClick = { onAutoOffChange(seconds) },
+                                label = {
+                                    Text(
+                                        text = formatAutoOffOption(seconds),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = colorScheme.primaryContainer,
+                                    selectedLabelColor = colorScheme.onPrimaryContainer,
+                                    containerColor = colorScheme.surfaceContainer,
+                                    labelColor = colorScheme.onSurfaceVariant
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = selected,
+                                    borderColor = colorScheme.outlineVariant,
+                                    selectedBorderColor = colorScheme.primary
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Extra preferences card (Pocket Protection + Vibration + Boot)
+            item(key = "preferences_card", contentType = "settings_card") {
+                SectionCard {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Shield,
+                        iconTint = if (settings.pocketDetectionEnabled) semantic.success else colorScheme.onSurfaceVariant,
+                        title = "Protección de bolsillo",
+                        subtitle = "Evita encender la linterna dentro del bolsillo o mochila",
+                        checked = settings.pocketDetectionEnabled,
+                        checkedTrackColor = semantic.success,
+                        checkedThumbColor = semantic.onSuccess,
+                        onCheckedChange = onTogglePocketDetection
+                    )
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = colorScheme.outlineVariant
+                    )
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Vibration,
+                        iconTint = colorScheme.primary,
+                        title = "Vibración al alternar",
+                        subtitle = "Confirmación táctil al encender o apagar",
+                        checked = settings.vibrationEnabled,
+                        checkedTrackColor = colorScheme.primary,
+                        checkedThumbColor = colorScheme.onPrimary,
+                        onCheckedChange = onToggleVibration
+                    )
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = colorScheme.outlineVariant
+                    )
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.PowerSettingsNew,
+                        iconTint = colorScheme.onSurfaceVariant,
+                        title = "Iniciar al encender el teléfono",
+                        subtitle = "Reactiva la detección automáticamente tras reiniciar",
+                        checked = settings.startOnBoot,
+                        checkedTrackColor = colorScheme.primary,
+                        checkedThumbColor = colorScheme.onPrimary,
+                        onCheckedChange = onToggleStartOnBoot
+                    )
+                }
+            }
+
+            // Homologated Credits, Version & Changelog Footer
+            item(key = "credits_footer", contentType = "footer") {
+                Surface(
+                    onClick = { showAboutSheet = true },
+                    shape = RoundedCornerShape(16.dp),
+                    color = colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Shakely $SHAKELY_VERSION_LABEL • $SHAKELY_RELEASE_DATE",
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                color = colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Creada por betitogc2 • Desarrollada con IA",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Novedades",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.primary
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = "Abrir novedades y créditos",
+                                tint = colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -614,35 +582,61 @@ fun FlashlightScreen(
             onDismiss = { showCalibrator = false }
         )
     }
+
+    if (showAboutSheet) {
+        AboutChangelogSheet(onDismiss = { showAboutSheet = false })
+    }
 }
 
 @Composable
-private fun ServiceStatusBadge(isActive: Boolean) {
+private fun ServiceStatusPill(
+    isActive: Boolean,
+    label: String,
+    isWarning: Boolean = false
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val semantic = AppTheme.semantic
+
+    val containerColor = when {
+        isWarning -> semantic.warningContainer
+        isActive -> semantic.successContainer
+        else -> colorScheme.surfaceContainerHigh
+    }
+    val contentColor = when {
+        isWarning -> semantic.onWarningContainer
+        isActive -> semantic.onSuccessContainer
+        else -> colorScheme.onSurfaceVariant
+    }
     val dotColor by animateColorAsState(
-        targetValue = if (isActive) EmeraldActive else TextSecondary,
+        targetValue = when {
+            isWarning -> semantic.warning
+            isActive -> semantic.success
+            else -> colorScheme.outline
+        },
+        animationSpec = tween(180, easing = FastEaseOut),
         label = "serviceDotColor"
     )
+
     Surface(
         shape = RoundedCornerShape(50),
-        color = DarkSurface,
-        border = BorderStroke(1.dp, if (isActive) EmeraldActive.copy(alpha = 0.5f) else DarkSurfaceVariant)
+        color = containerColor
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(8.dp)
+                    .size(7.dp)
                     .clip(CircleShape)
                     .background(dotColor)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (isActive) "Activo" else "Pausado",
+                text = label,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = if (isActive) TextPrimary else TextSecondary
+                color = contentColor
             )
         }
     }
@@ -652,80 +646,86 @@ private fun ServiceStatusBadge(isActive: Boolean) {
 private fun FlashlightPowerButton(
     isTorchOn: Boolean,
     enabled: Boolean,
+    reducedMotion: Boolean,
     onClick: () -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "haloPulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
-    )
+    val colorScheme = MaterialTheme.colorScheme
+    val semantic = AppTheme.semantic
+    val interactionSource = remember { MutableInteractionSource() }
 
+    val duration = if (reducedMotion) 0 else 200
     val buttonColor by animateColorAsState(
-        targetValue = if (isTorchOn) AmberGlow else DarkSurface,
-        animationSpec = tween(250),
+        targetValue = if (isTorchOn) semantic.torchActive else colorScheme.surfaceContainerLow,
+        animationSpec = tween(durationMillis = duration, easing = FastEaseOut),
         label = "buttonColor"
     )
     val iconColor by animateColorAsState(
-        targetValue = if (isTorchOn) Color(0xFF1A1200) else TextSecondary,
-        animationSpec = tween(250),
+        targetValue = if (isTorchOn) semantic.onTorchActive else colorScheme.onSurfaceVariant,
+        animationSpec = tween(durationMillis = duration, easing = FastEaseOut),
         label = "iconColor"
     )
-    val borderColor by animateColorAsState(
-        targetValue = if (isTorchOn) AmberBright else DarkSurfaceVariant,
-        animationSpec = tween(250),
-        label = "borderColor"
+    val ringScale by animateFloatAsState(
+        targetValue = if (isTorchOn) 1f else 0.94f,
+        animationSpec = tween(durationMillis = duration, easing = FastEaseOut),
+        label = "ringScale"
+    )
+    val ringAlpha by animateFloatAsState(
+        targetValue = if (isTorchOn) 1f else 0f,
+        animationSpec = tween(durationMillis = duration, easing = FastEaseOut),
+        label = "ringAlpha"
     )
 
     Box(
-        modifier = Modifier.size(210.dp),
+        modifier = Modifier.size(188.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Outer radial glow when torch is ON
-        if (isTorchOn) {
-            Box(
-                modifier = Modifier
-                    .size(196.dp)
-                    .scale(pulseScale)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                AmberGlow.copy(alpha = 0.42f),
-                                AmberGlow.copy(alpha = 0.10f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
+        // Purposeful concentric active ring (no infinite decorative glow)
+        Box(
+            modifier = Modifier
+                .size(176.dp)
+                .graphicsLayer {
+                    scaleX = ringScale
+                    scaleY = ringScale
+                    alpha = ringAlpha
+                }
+                .clip(CircleShape)
+                .background(colorScheme.primaryContainer)
+        )
 
-        // Tactile circular button
+        // Tactile circular power button
         Surface(
             shape = CircleShape,
             color = buttonColor,
-            border = BorderStroke(3.dp, borderColor),
-            shadowElevation = if (isTorchOn) 16.dp else 4.dp,
+            border = BorderStroke(
+                width = if (isTorchOn) 2.dp else 1.5.dp,
+                color = if (isTorchOn) semantic.torchActiveRing else colorScheme.outlineVariant
+            ),
             modifier = Modifier
-                .size(156.dp)
+                .size(148.dp)
+                .tactilePressScale(
+                    interactionSource = interactionSource,
+                    enabled = enabled,
+                    reducedMotion = reducedMotion,
+                    pressedScale = 0.95f
+                )
                 .clip(CircleShape)
+                .semantics {
+                    contentDescription = if (isTorchOn) "Apagar linterna" else "Encender linterna"
+                }
                 .clickable(
                     enabled = enabled,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
+                    role = Role.Button,
+                    interactionSource = interactionSource,
+                    indication = ripple(bounded = true),
                     onClick = onClick
                 )
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = if (isTorchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
-                    contentDescription = if (isTorchOn) "Apagar linterna" else "Encender linterna",
+                    contentDescription = null,
                     tint = iconColor,
-                    modifier = Modifier.size(64.dp)
+                    modifier = Modifier.size(60.dp)
                 )
             }
         }
@@ -733,68 +733,126 @@ private fun FlashlightPowerButton(
 }
 
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        border = BorderStroke(1.dp, DarkSurfaceVariant),
+private fun SectionCard(content: @Composable () -> Unit) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             content()
         }
     }
 }
 
 @Composable
-private fun BannerCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    accentColor: Color,
+private fun SettingSwitchRow(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    checkedTrackColor: Color,
+    checkedThumbColor: Color,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = checkedThumbColor,
+                checkedTrackColor = checkedTrackColor
+            )
+        )
+    }
+}
+
+@Composable
+private fun AlertBanner(
+    icon: ImageVector,
+    containerColor: Color,
+    contentColor: Color,
+    actionContainerColor: Color,
+    actionContentColor: Color,
     title: String,
     message: String,
     actionLabel: String?,
     onAction: () -> Unit
 ) {
-    Card(
+    Surface(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = accentColor.copy(alpha = 0.12f)),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.4f)),
+        color = containerColor,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = accentColor,
+                    tint = contentColor,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                textAlign = TextAlign.Start
+                color = contentColor.copy(alpha = 0.88f)
             )
             if (actionLabel != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = onAction,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = accentColor,
-                        contentColor = Color(0xFF121212)
+                        containerColor = actionContainerColor,
+                        contentColor = actionContentColor
                     ),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text(text = actionLabel, fontWeight = FontWeight.SemiBold)
+                    Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

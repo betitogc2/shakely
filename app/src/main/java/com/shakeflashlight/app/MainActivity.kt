@@ -1,13 +1,15 @@
 package com.shakeflashlight.app
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,11 +26,18 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var app: ShakeFlashlightApp
     private var hasNotificationPermission by mutableStateOf(true)
+    private var isIgnoringBatteryOptimizations by mutableStateOf(true)
+    private var askedNotificationPermissionOnce = false
 
     private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasNotificationPermission = granted
+        if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) && askedNotificationPermissionOnce) {
+                openAppDetailsSettings()
+            }
+        }
         if (app.preferencesRepository.settings.value.shakeDetectionEnabled) {
             ShakeFlashlightService.start(this)
         }
@@ -36,19 +45,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
+        // Automatic edge-to-edge adapts status & navigation bar icon contrast to light/dark system theme
+        enableEdgeToEdge()
 
         app = application as ShakeFlashlightApp
-        refreshNotificationPermissionState()
+        refreshSystemStates()
 
         // Automatically start foreground service if enabled in preferences
         if (app.preferencesRepository.settings.value.shakeDetectionEnabled &&
             !app.flashlightManager.isServiceRunning.value
         ) {
             if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                askedNotificationPermissionOnce = true
                 requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
                 ShakeFlashlightService.start(this)
@@ -71,6 +79,7 @@ class MainActivity : ComponentActivity() {
                     remainingAutoOffSeconds = remainingAutoOff,
                     lastError = lastError,
                     needsNotificationPermission = !hasNotificationPermission,
+                    isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations,
                     settings = settings,
                     onToggleTorch = {
                         app.flashlightManager.toggleFlashlight(vibrate = true)
@@ -110,9 +119,7 @@ class MainActivity : ComponentActivity() {
                         app.preferencesRepository.setStartOnBoot(enabled)
                     },
                     onRequestNotificationPermission = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
+                        requestNotificationPermissionSafely()
                     },
                     onOpenBatterySettings = {
                         openBatteryOptimizationSettings()
@@ -127,10 +134,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshNotificationPermissionState()
+        refreshSystemStates()
     }
 
-    private fun refreshNotificationPermissionState() {
+    private fun refreshSystemStates() {
         hasNotificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 this,
@@ -139,14 +146,46 @@ class MainActivity : ComponentActivity() {
         } else {
             true
         }
+
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        isIgnoringBatteryOptimizations = powerManager.isIgnoringBatteryOptimizations(packageName)
     }
 
-    private fun openBatteryOptimizationSettings() {
-        val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    private fun requestNotificationPermissionSafely() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+            hasNotificationPermission = true
+            return
+        }
+        if (askedNotificationPermissionOnce && !shouldShowRequestPermissionRationale(permission)) {
+            openAppDetailsSettings()
+        } else {
+            askedNotificationPermissionOnce = true
+            requestNotificationPermissionLauncher.launch(permission)
+        }
+    }
+
+    private fun openAppDetailsSettings() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", packageName, null)
+        }
         if (intent.resolveActivity(packageManager) != null) {
             startActivity(intent)
         } else {
             startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
+    private fun openBatteryOptimizationSettings() {
+        val appDetailsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", packageName, null)
+        }
+        val batteryListIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        when {
+            appDetailsIntent.resolveActivity(packageManager) != null -> startActivity(appDetailsIntent)
+            batteryListIntent.resolveActivity(packageManager) != null -> startActivity(batteryListIntent)
+            else -> startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
 }
