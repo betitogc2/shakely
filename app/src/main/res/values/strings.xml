@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shakely</string>
+    <string name="notification_channel_name">Detección de agitación</string>
+    <string name="notification_channel_description">Mantiene activa la detección para encender o apagar la linterna agitando el teléfono.</string>
+    <string name="notification_title_on">Shakely • Linterna encendida</string>
+    <string name="notification_title_off">Shakely activo</string>
+    <string name="notification_text_on">Agita dos veces o toca el botón para apagarla.</string>
+    <string name="notification_text_off">Agita el teléfono dos veces rápido para encender la linterna.</string>
+    <string name="notification_action_turn_on">Encender</string>
+    <string name="notification_action_turn_off">Apagar</string>
+    <string name="notification_action_stop">Detener</string>
+</resources>
