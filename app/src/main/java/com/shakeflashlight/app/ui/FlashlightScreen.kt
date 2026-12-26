@@ -587,7 +587,7 @@ fun FlashlightScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Shakely v1.1.0",
+                text = "Shakely v1.1.1",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
                 color = TextSecondary
