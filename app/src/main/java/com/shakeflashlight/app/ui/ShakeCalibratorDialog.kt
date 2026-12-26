@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.shakeflashlight.app.sensor.ShakeCalibrationListener
 import com.shakeflashlight.app.sensor.ShakeDetectorEngine
 import com.shakeflashlight.app.ui.theme.AmberBright
@@ -108,6 +109,10 @@ fun ShakeCalibratorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        ),
         containerColor = DarkSurface,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
