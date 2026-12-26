@@ -6,8 +6,8 @@ Aplicación nativa de Android escrita en **Kotlin + Jetpack Compose (Material 3)
 
 ## Descargar última versión (APK)
 
-- **[Descargar último APK desde GitHub Releases](https://github.com/betitogc2/shakely/releases/latest)**
-- **Descarga directa (`v1.2.0`):** [`Shakely-v1.2.0-release.apk`](https://github.com/betitogc2/shakely/releases/download/v1.2.0/Shakely-v1.2.0-release.apk)
+- **Descarga directa (`v1.2.0`):** **[Descargar `Shakely-v1.2.0-release.apk`](https://github.com/betitogc2/shakely/raw/main/releases/Shakely-v1.2.0-release.apk)**
+- **Notas de la versión:** [GitHub Releases (`v1.2.0`)](https://github.com/betitogc2/shakely/releases/latest)
 
 ---
 
