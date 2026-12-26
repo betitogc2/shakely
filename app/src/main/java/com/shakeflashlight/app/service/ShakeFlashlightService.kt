@@ -54,6 +54,9 @@ class ShakeFlashlightService : Service() {
             context = this,
             initialSensitivity = app.preferencesRepository.settings.value.sensitivity,
             onShakeDetected = {
+                if (app.flashlightManager.isCalibrating.value) {
+                    return@AccelerometerShakeListener
+                }
                 val suppress = PocketDetectionMath.shouldSuppressShake(
                     isTorchCurrentlyOn = app.flashlightManager.isTorchOn.value,
                     pocketDetectionEnabled = app.preferencesRepository.settings.value.pocketDetectionEnabled,

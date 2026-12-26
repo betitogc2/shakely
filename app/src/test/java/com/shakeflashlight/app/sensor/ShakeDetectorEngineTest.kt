@@ -81,4 +81,25 @@ class ShakeDetectorEngineTest {
         tHigh += 180L
         assertTrue(highSens.onSample(-16f, 0f, 9.81f, tHigh))
     }
+
+    @Test
+    fun calibrationMapsGentleShakeToHighSensitivityAndStrongShakeToLow() {
+        val gentleSensitivity = ShakeDetectorEngine.sensitivityForPeakMps2(12.0f)
+        val mediumSensitivity = ShakeDetectorEngine.sensitivityForPeakMps2(20.0f)
+        val strongSensitivity = ShakeDetectorEngine.sensitivityForPeakMps2(30.0f)
+
+        assertTrue(gentleSensitivity > 0.9f)
+        assertTrue(mediumSensitivity in 0.4f..0.7f)
+        assertTrue(strongSensitivity < 0.1f)
+    }
+
+    @Test
+    fun calibratedSensitivityReliablyTriggersAtMeasuredForce() {
+        val measuredPeak = 18.0f
+        val calibrated = ShakeDetectorEngine.sensitivityForPeakMps2(measuredPeak)
+        val engine = ShakeDetectorEngine(initialSensitivity = calibrated)
+
+        // Because of the 15% safety margin, threshold must be strictly below the user's measured peak
+        assertTrue(engine.currentThresholdMps2() < measuredPeak)
+    }
 }

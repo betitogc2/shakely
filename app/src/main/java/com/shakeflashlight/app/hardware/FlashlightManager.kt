@@ -30,6 +30,12 @@ class FlashlightManager(
     val isServiceRunning: StateFlow<Boolean> = _isServiceRunning.asStateFlow()
 
     /**
+     * When true, the user is calibrating shake sensitivity and background shake toggles are paused.
+     */
+    private val _isCalibrating = MutableStateFlow(false)
+    val isCalibrating: StateFlow<Boolean> = _isCalibrating.asStateFlow()
+
+    /**
      * Remaining seconds until auto-off turns off the torch, or `null` when no timer is active.
      */
     private val _remainingAutoOffSeconds = MutableStateFlow<Int?>(null)
@@ -54,6 +60,10 @@ class FlashlightManager(
 
     fun setServiceRunning(running: Boolean) {
         _isServiceRunning.value = running
+    }
+
+    fun setCalibrating(calibrating: Boolean) {
+        _isCalibrating.value = calibrating
     }
 
     fun toggleFlashlight(vibrate: Boolean = true): Boolean {

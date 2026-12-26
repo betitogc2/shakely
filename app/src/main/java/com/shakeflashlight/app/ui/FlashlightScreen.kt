@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ScreenRotationAlt
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Vibration
@@ -51,6 +52,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -60,7 +62,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,6 +100,8 @@ fun FlashlightScreen(
     onToggleTorch: () -> Unit,
     onToggleShakeDetection: (Boolean) -> Unit,
     onSensitivityChange: (Float) -> Unit,
+    onCalibrationActiveChanged: (Boolean) -> Unit,
+    onValidShakeCaptured: () -> Unit,
     onAutoOffChange: (Int) -> Unit,
     onResetAutoOffTimer: () -> Unit,
     onTogglePocketDetection: (Boolean) -> Unit,
@@ -106,6 +112,7 @@ fun FlashlightScreen(
     onDismissError: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    var showCalibrator by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -325,6 +332,28 @@ fun FlashlightScreen(
                     text = "Agitar suave",
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = { showCalibrator = true },
+                border = BorderStroke(1.dp, AmberGlow.copy(alpha = 0.55f)),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Sensors,
+                    contentDescription = null,
+                    tint = AmberBright,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Calibrar agitando el teléfono",
+                    color = AmberBright,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
@@ -558,7 +587,7 @@ fun FlashlightScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Shakely v1.0.0",
+                text = "Shakely v1.1.0",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
                 color = TextSecondary
@@ -571,6 +600,19 @@ fun FlashlightScreen(
                 textAlign = TextAlign.Center
             )
         }
+    }
+
+    if (showCalibrator) {
+        ShakeCalibratorDialog(
+            currentSensitivity = settings.sensitivity,
+            onCalibrationActiveChanged = onCalibrationActiveChanged,
+            onValidShakeCaptured = onValidShakeCaptured,
+            onSaveSensitivity = { newSensitivity ->
+                onSensitivityChange(newSensitivity)
+                showCalibrator = false
+            },
+            onDismiss = { showCalibrator = false }
+        )
     }
 }
 
@@ -759,7 +801,7 @@ private fun BannerCard(
     }
 }
 
-private fun sensitivityLabel(value: Float): String {
+internal fun sensitivityLabel(value: Float): String {
     return when {
         value < 0.25f -> "Muy baja"
         value < 0.45f -> "Baja"

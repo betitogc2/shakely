@@ -12,7 +12,7 @@ Aplicación nativa de Android escrita en **Kotlin + Jetpack Compose (Material 3)
 - **Protección de bolsillo (`ProximityPocketGuard`):** consulta el sensor de proximidad (`Sensor.TYPE_PROXIMITY`) de forma 100% local para evitar encender la linterna dentro del bolsillo o mochila (nunca bloquea el apagado si ya está encendida).
 - **Segundo plano y pantalla apagada (`ShakeFlashlightService`):** servicio en primer plano (`foregroundServiceType="specialUse"`) con `PARTIAL_WAKE_LOCK` y notificación silenciosa persistente con botones rápidos para **Encender/Apagar** y **Detener**.
 - **Sin permiso de cámara:** utiliza `CameraManager.setTorchMode()` y `CameraManager.TorchCallback`, manteniéndose sincronizada con los ajustes rápidos de Android.
-- **Sensibilidad ajustable:** control deslizante continuo entre 10.5 y 24.5 m/s².
+- **Sensibilidad ajustable y calibrador interactivo:** control deslizante continuo entre 10.5 y 24.5 m/s² más un medidor en vivo ("Calibrar agitando el teléfono") que mide tu sacudida real y te sugiere el nivel ideal para guardar.
 - **Apagado automático:** opciones de *Desactivado, 1 min, 3 min, 5 min y 10 min* con cuenta regresiva en vivo en la pantalla y en la notificación.
 - **Vibración háptica diferenciada:** pulso corto al encender y doble pulso suave al apagar.
 - **Reinicio automático (`BootReceiver`):** opción para reactivar la detección automáticamente tras reiniciar el celular.

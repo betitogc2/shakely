@@ -86,6 +86,14 @@ class MainActivity : ComponentActivity() {
                     onSensitivityChange = { newValue ->
                         app.preferencesRepository.setSensitivity(newValue)
                     },
+                    onCalibrationActiveChanged = { active ->
+                        app.flashlightManager.setCalibrating(active)
+                    },
+                    onValidShakeCaptured = {
+                        if (app.preferencesRepository.settings.value.vibrationEnabled) {
+                            app.hapticFeedbackHelper.vibrateForToggle(turnedOn = true)
+                        }
+                    },
                     onAutoOffChange = { seconds ->
                         app.flashlightManager.updateAutoOffSeconds(seconds)
                     },
