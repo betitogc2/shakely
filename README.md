@@ -6,14 +6,15 @@ Aplicación nativa de Android escrita en **Kotlin + Jetpack Compose (Material 3)
 
 ## Descargar última versión (APK)
 
-- **Descarga directa (`v1.2.0`):** **[Descargar `Shakely-v1.2.0-release.apk`](https://github.com/betitogc2/shakely/raw/main/releases/Shakely-v1.2.0-release.apk)**
-- **Notas de la versión:** [GitHub Releases (`v1.2.0`)](https://github.com/betitogc2/shakely/releases/latest)
+- **Descarga directa (`v1.3.0`):** **[Descargar `Shakely-v1.3.0-release.apk`](https://github.com/betitogc2/shakely/raw/main/releases/Shakely-v1.3.0-release.apk)**
+- **Notas de la versión:** [GitHub Releases (`v1.3.0`)](https://github.com/betitogc2/shakely/releases/latest)
 
 ---
 
 ## Características principales
 
-- **Detección inteligente de doble agitación (`ShakeDetectorEngine`):** aplica un filtro paso bajo para aislar la gravedad (funciona en cualquier orientación) y exige dos sacudidas rápidas en una ventana de 700 ms, con enfriamiento de 1.1 s para evitar encendidos accidentales al caminar.
+- **Detección inteligente de doble agitación con protección anti-caídas (`ShakeDetectorEngine`):** aísla la gravedad (funciona en cualquier orientación), detecta caída libre sostenida (ignora impactos y rebotes al dejar caer el celular en la cama o sillón) y exige inversión real de dirección (ida y vuelta) en una ventana de 700 ms, con enfriamiento de 1.1 s.
+- **Idioma inglés y español automático:** toda la interfaz, calibrador, notificaciones y alertas siguen el idioma configurado en Android.
 - **Protección de bolsillo (`ProximityPocketGuard`):** consulta el sensor de proximidad (`Sensor.TYPE_PROXIMITY`) de forma 100% local para evitar encender la linterna dentro del bolsillo o mochila (nunca bloquea el apagado si ya está encendida).
 - **Segundo plano y pantalla apagada (`ShakeFlashlightService`):** servicio en primer plano (`foregroundServiceType="specialUse"`) con `PARTIAL_WAKE_LOCK` y notificación silenciosa persistente con botones rápidos para **Encender/Apagar** y **Detener**.
 - **Sin permiso de cámara:** utiliza `CameraManager.setTorchMode()` y `CameraManager.TorchCallback`, manteniéndose sincronizada con los ajustes rápidos de Android.

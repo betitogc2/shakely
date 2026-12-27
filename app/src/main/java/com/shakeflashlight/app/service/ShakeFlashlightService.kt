@@ -220,7 +220,8 @@ class ShakeFlashlightService : Service() {
         val contentText = if (torchOn && remainingSeconds != null) {
             val mins = remainingSeconds / 60
             val secs = remainingSeconds % 60
-            "Apagado automático en %02d:%02d • Agita para apagar".format(mins, secs)
+            val formattedTime = "%02d:%02d".format(mins, secs)
+            getString(R.string.notification_text_auto_off, formattedTime)
         } else if (torchOn) {
             getString(R.string.notification_text_on)
         } else {

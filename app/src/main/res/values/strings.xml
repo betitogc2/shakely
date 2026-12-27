@@ -1,13 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Shakely</string>
-    <string name="notification_channel_name">Detección de agitación</string>
-    <string name="notification_channel_description">Mantiene activa la detección para encender o apagar la linterna agitando el teléfono.</string>
-    <string name="notification_title_on">Shakely • Linterna encendida</string>
-    <string name="notification_title_off">Shakely activo</string>
-    <string name="notification_text_on">Agita dos veces o toca el botón para apagarla.</string>
-    <string name="notification_text_off">Agita el teléfono dos veces rápido para encender la linterna.</string>
-    <string name="notification_action_turn_on">Encender</string>
-    <string name="notification_action_turn_off">Apagar</string>
-    <string name="notification_action_stop">Detener</string>
+    <string name="app_subtitle">Shake twice to toggle</string>
+
+    <!-- Notification channel & ongoing notification -->
+    <string name="notification_channel_name">Shake detection</string>
+    <string name="notification_channel_description">Keeps shake detection active so you can toggle the flashlight anytime.</string>
+    <string name="notification_title_on">Shakely • Flashlight on</string>
+    <string name="notification_title_off">Shakely active</string>
+    <string name="notification_text_on">Shake twice or tap the button to turn off.</string>
+    <string name="notification_text_off">Shake your phone twice quickly to turn on the flashlight.</string>
+    <string name="notification_text_auto_off">Auto-off in %1$s • Shake to turn off</string>
+    <string name="notification_action_turn_on">Turn on</string>
+    <string name="notification_action_turn_off">Turn off</string>
+    <string name="notification_action_stop">Stop</string>
+
+    <!-- Top bar & status -->
+    <string name="status_paused">Paused</string>
+    <string name="status_battery">Battery</string>
+    <string name="status_active">Active</string>
+    <string name="cd_about_sheet">About, changelog and credits</string>
+
+    <!-- Banners & errors -->
+    <string name="error_no_flash_title">No LED flash detected</string>
+    <string name="error_torch_title">Flashlight notice</string>
+    <string name="error_no_flash_body">This device does not report a compatible LED flash.</string>
+    <string name="error_torch_in_use">The flashlight is currently in use by another app (such as the camera).</string>
+    <string name="error_camera_access">Could not access the camera flash.</string>
+    <string name="error_no_led">This device does not have an LED flash.</string>
+    <string name="error_toggle_failed">Could not change the flashlight state.</string>
+    <string name="error_flash_unavailable">Flash is unavailable on this device.</string>
+    <string name="btn_close">Close</string>
+
+    <string name="notif_banner_title">Notification permission recommended</string>
+    <string name="notif_banner_body">Allow notifications to keep the sensor active in the background and toggle while locked.</string>
+    <string name="notif_banner_action">Allow</string>
+
+    <string name="battery_banner_title">Battery protection needed</string>
+    <string name="battery_banner_body">Android may stop the sensor when the screen locks. Tap the button and choose Battery → Unrestricted.</string>
+    <string name="battery_banner_action">Remove restriction</string>
+
+    <!-- Hero flashlight control -->
+    <string name="torch_on">Flashlight on</string>
+    <string name="torch_off">Flashlight off</string>
+    <string name="cd_turn_off_torch">Turn off flashlight</string>
+    <string name="cd_turn_on_torch">Turn on flashlight</string>
+    <string name="auto_off_countdown">Turns off in %1$s</string>
+    <string name="btn_reset_timer">Reset</string>
+    <string name="cd_reset_timer">Reset timer</string>
+
+    <!-- Shake detection & sensitivity -->
+    <string name="shake_detection_title">Shake detection</string>
+    <string name="shake_detection_subtitle">Active in background &amp; screen off • Anti-drop guard on</string>
+    <string name="sensitivity_title">Sensitivity</string>
+    <string name="sensitivity_strong">Firm shake</string>
+    <string name="sensitivity_gentle">Gentle shake</string>
+    <string name="sensitivity_very_low">Very low</string>
+    <string name="sensitivity_low">Low</string>
+    <string name="sensitivity_medium">Medium</string>
+    <string name="sensitivity_high">High</string>
+    <string name="sensitivity_very_high">Very high</string>
+    <string name="btn_calibrate">Calibrate by shaking phone</string>
+
+    <!-- Auto-off & preferences -->
+    <string name="auto_off_title">Auto-off timer</string>
+    <string name="auto_off_subtitle">Saves battery if you forget to turn off the flashlight</string>
+    <string name="auto_off_disabled">Off</string>
+    <string name="auto_off_minutes">%1$d min</string>
+
+    <string name="pocket_title">Pocket protection</string>
+    <string name="pocket_subtitle">Prevents turning on inside a pocket or bag</string>
+    <string name="vibration_title">Vibrate on toggle</string>
+    <string name="vibration_subtitle">Haptic feedback when turning on or off</string>
+    <string name="boot_title">Start on phone boot</string>
+    <string name="boot_subtitle">Automatically resumes detection after a restart</string>
+
+    <!-- Calibrator dialog -->
+    <string name="cal_title">Calibrate shake</string>
+    <string name="cal_desc">Shake your phone the way you want to toggle the flashlight. The flashlight is paused while testing.</string>
+    <string name="cal_live_sensor">Live sensor</string>
+    <string name="cal_waiting_title">Waiting for your shake…</string>
+    <string name="cal_waiting_subtitle">Flick your wrist firmly to measure your level</string>
+    <string name="cal_detected_level">Detected level: %1$s (%2$d%%)</string>
+    <string name="cal_peak_force">Measured peak force: %1$.1f m/s²</string>
+    <string name="cal_comparison">Current: %1$s (%2$d%%) → New: %3$s (%4$d%%)</string>
+    <string name="cal_try_again">Try again</string>
+    <string name="cal_save_level">Save level</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <!-- Credits & Changelog -->
+    <string name="release_date_current">Dec 26, 2026</string>
+    <string name="credits_line">Created by betitogc2 • Built with AI</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="cd_open_about">Open changelog and credits</string>
+    <string name="about_credits_title">Credits</string>
+    <string name="about_privacy_line">100% local on your device • No ads or tracking</string>
+    <string name="about_changelog_title">Changelog</string>
+    <string name="cl_130_1">Built-in anti-drop protection: detects sustained free-fall and requires true back-and-forth direction reversal so tossing your phone onto a bed or couch no longer triggers the flashlight.</string>
+    <string name="cl_130_2">Full English and Spanish localization following your device language automatically.</string>
+    <string name="cl_120_1">Complete Material 3 redesign with automatic Light and Dark mode support.</string>
+    <string name="cl_120_2">Native Edge-to-Edge layout with adaptive status and navigation bar contrast.</string>
+    <string name="cl_120_3">Live battery optimization alert if Android restricts Shakely in the background.</string>
+    <string name="cl_120_4">New changelog, release date, and credits sheet.</string>
+    <string name="cl_120_5">Tactile responsiveness improvements and Reduced Motion support.</string>
+    <string name="cl_112_1">Prevented accidental dismissal of the calibration dialog when tapping outside while shaking.</string>
+    <string name="cl_111_1">Locked portrait orientation to avoid distracting screen rotations while shaking.</string>
+    <string name="cl_110_1">New interactive live shake calibrator (m/s²) to dial in your ideal sensitivity.</string>
+    <string name="cl_100_1">Initial Shakely release: background double-shake flashlight, pocket protection, auto-off timer, and haptic feedback.</string>
 </resources>

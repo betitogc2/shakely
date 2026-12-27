@@ -1,5 +1,6 @@
 package com.shakeflashlight.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,59 +31,57 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shakeflashlight.app.R
 
 private data class ChangelogRelease(
     val version: String,
-    val date: String,
-    val highlights: List<String>
+    @StringRes val dateRes: Int,
+    @StringRes val highlightResIds: List<Int>
 )
 
 private val ShakelyChangelog = listOf(
     ChangelogRelease(
+        version = "v1.3.0",
+        dateRes = R.string.release_date_current,
+        highlightResIds = listOf(R.string.cl_130_1, R.string.cl_130_2)
+    ),
+    ChangelogRelease(
         version = "v1.2.0",
-        date = "26 dic 2026",
-        highlights = listOf(
-            "Rediseño completo homologado con soporte automático para modo claro y oscuro según tu teléfono.",
-            "Edge-to-Edge nativo con contraste adaptativo en barra de estado y navegación.",
-            "Alerta inteligente en vivo si Android mantiene restricciones de batería sobre Shakely.",
-            "Nuevo apartado de historial de cambios, fecha y créditos.",
-            "Mejoras de fluidez táctil y respeto a la configuración de reducir animaciones."
+        dateRes = R.string.release_date_current,
+        highlightResIds = listOf(
+            R.string.cl_120_1,
+            R.string.cl_120_2,
+            R.string.cl_120_3,
+            R.string.cl_120_4,
+            R.string.cl_120_5
         )
     ),
     ChangelogRelease(
         version = "v1.1.2",
-        date = "26 dic 2026",
-        highlights = listOf(
-            "El diálogo de calibración evita cierres accidentales al tocar fuera mientras agitas el teléfono."
-        )
+        dateRes = R.string.release_date_current,
+        highlightResIds = listOf(R.string.cl_112_1)
     ),
     ChangelogRelease(
         version = "v1.1.1",
-        date = "26 dic 2026",
-        highlights = listOf(
-            "Bloqueo en orientación vertical para evitar giros molestos al agitar el dispositivo."
-        )
+        dateRes = R.string.release_date_current,
+        highlightResIds = listOf(R.string.cl_111_1)
     ),
     ChangelogRelease(
         version = "v1.1.0",
-        date = "26 dic 2026",
-        highlights = listOf(
-            "Nuevo calibrador interactivo de agitación en vivo (m/s²) para ajustar tu sensibilidad ideal."
-        )
+        dateRes = R.string.release_date_current,
+        highlightResIds = listOf(R.string.cl_110_1)
     ),
     ChangelogRelease(
         version = "v1.0.0",
-        date = "26 dic 2026",
-        highlights = listOf(
-            "Lanzamiento inicial de Shakely: linterna por doble agitación en segundo plano, protección de bolsillo, temporizador y vibración."
-        )
+        dateRes = R.string.release_date_current,
+        highlightResIds = listOf(R.string.cl_100_1)
     )
 )
 
-const val SHAKELY_VERSION_LABEL = "v1.2.0"
-const val SHAKELY_RELEASE_DATE = "26 dic 2026"
+const val SHAKELY_VERSION_LABEL = "v1.3.0"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +90,7 @@ fun AboutChangelogSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val colorScheme = MaterialTheme.colorScheme
+    val releaseDate = stringResource(R.string.release_date_current)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -129,12 +129,12 @@ fun AboutChangelogSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "Shakely",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineSmall,
                             color = colorScheme.onSurface
                         )
                         Text(
-                            text = "$SHAKELY_VERSION_LABEL • $SHAKELY_RELEASE_DATE",
+                            text = "$SHAKELY_VERSION_LABEL • $releaseDate",
                             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                             color = colorScheme.onSurfaceVariant
                         )
@@ -162,13 +162,13 @@ fun AboutChangelogSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Créditos",
+                            text = stringResource(R.string.about_credits_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = colorScheme.onSurface
                         )
                     }
                     Text(
-                        text = "Creada por betitogc2 • Desarrollada con IA",
+                        text = stringResource(R.string.credits_line),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = colorScheme.onSurface
@@ -183,7 +183,7 @@ fun AboutChangelogSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "100% local en tu dispositivo • Sin anuncios ni rastreo",
+                            text = stringResource(R.string.about_privacy_line),
                             style = MaterialTheme.typography.bodySmall,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -201,7 +201,7 @@ fun AboutChangelogSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Historial de cambios",
+                    text = stringResource(R.string.about_changelog_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = colorScheme.onSurface
                 )
@@ -232,7 +232,7 @@ fun AboutChangelogSheet(
                                 )
                             }
                             Text(
-                                text = release.date,
+                                text = stringResource(release.dateRes),
                                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                                 color = colorScheme.onSurfaceVariant
                             )
@@ -241,7 +241,7 @@ fun AboutChangelogSheet(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            release.highlights.forEach { bullet ->
+                            release.highlightResIds.forEach { bulletRes ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.Top
@@ -253,7 +253,7 @@ fun AboutChangelogSheet(
                                         modifier = Modifier.padding(end = 8.dp)
                                     )
                                     Text(
-                                        text = bullet,
+                                        text = stringResource(bulletRes),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colorScheme.onSurfaceVariant,
                                         modifier = Modifier.weight(1f)

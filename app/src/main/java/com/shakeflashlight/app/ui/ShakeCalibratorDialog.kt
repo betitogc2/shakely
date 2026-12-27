@@ -41,10 +41,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.shakeflashlight.app.R
 import com.shakeflashlight.app.sensor.ShakeCalibrationListener
 import com.shakeflashlight.app.sensor.ShakeDetectorEngine
 import com.shakeflashlight.app.ui.theme.AppTheme
@@ -122,7 +124,7 @@ fun ShakeCalibratorDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Calibrar agitación",
+                    text = stringResource(R.string.cal_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = colorScheme.onSurface
                 )
@@ -134,7 +136,7 @@ fun ShakeCalibratorDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Agita el teléfono como quieres encender la linterna. La linterna queda en pausa mientras pruebas.",
+                    text = stringResource(R.string.cal_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Start
@@ -162,7 +164,7 @@ fun ShakeCalibratorDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Sensor en vivo",
+                                text = stringResource(R.string.cal_live_sensor),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colorScheme.onSurfaceVariant
                             )
@@ -211,13 +213,13 @@ fun ShakeCalibratorDialog(
 
                         if (!hasCapturedShake) {
                             Text(
-                                text = "Esperando tu agitación...",
+                                text = stringResource(R.string.cal_waiting_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Mueve la muñeca con firmeza para detectar tu nivel",
+                                text = stringResource(R.string.cal_waiting_subtitle),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -225,9 +227,11 @@ fun ShakeCalibratorDialog(
                         } else {
                             val detectedPercent = (recommendedSensitivity * 100f).roundToInt()
                             val currentPercent = (currentSensitivity * 100f).roundToInt()
+                            val detectedLabel = sensitivityLabel(recommendedSensitivity)
+                            val currentLabel = sensitivityLabel(currentSensitivity)
 
                             Text(
-                                text = "Nivel detectado: ${sensitivityLabel(recommendedSensitivity)} ($detectedPercent%)",
+                                text = stringResource(R.string.cal_detected_level, detectedLabel, detectedPercent),
                                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
                                 color = semantic.success,
@@ -235,13 +239,19 @@ fun ShakeCalibratorDialog(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Fuerza pico medida: %.1f m/s²".format(peakMps2),
+                                text = stringResource(R.string.cal_peak_force, peakMps2),
                                 style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                 color = colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Actual: ${sensitivityLabel(currentSensitivity)} ($currentPercent%) → Nuevo: ${sensitivityLabel(recommendedSensitivity)} ($detectedPercent%)",
+                                text = stringResource(
+                                    R.string.cal_comparison,
+                                    currentLabel,
+                                    currentPercent,
+                                    detectedLabel,
+                                    detectedPercent
+                                ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                 color = colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -267,7 +277,7 @@ fun ShakeCalibratorDialog(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Probar otra vez")
+                        Text(stringResource(R.string.cal_try_again))
                     }
                 }
             }
@@ -282,12 +292,12 @@ fun ShakeCalibratorDialog(
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Guardar nivel")
+                Text(stringResource(R.string.cal_save_level))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar")
+                Text(stringResource(R.string.btn_cancel))
             }
         }
     )

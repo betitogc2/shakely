@@ -32,7 +32,7 @@ class ShakeDetectorEngineTest {
         val engine = ShakeDetectorEngine(initialSensitivity = 0.5f)
         var t = warmUpGravity(engine)
 
-        // One strong peak alone should not trigger (requires 2 peaks)
+        // One strong peak alone should not trigger (requires 2 opposing peaks)
         assertFalse(engine.onSample(28f, 0f, 9.81f, t))
         t += 800L
         // After the shake window expires, another single peak should still not trigger
@@ -44,10 +44,10 @@ class ShakeDetectorEngineTest {
         val engine = ShakeDetectorEngine(initialSensitivity = 0.5f)
         var t = warmUpGravity(engine)
 
-        // First shake peak
+        // First shake peak (+X)
         assertFalse(engine.onSample(26f, 0f, 9.81f, t))
         t += 160L
-        // Second shake peak within window -> triggers!
+        // Second opposing shake peak (-X) within window -> triggers!
         assertTrue(engine.onSample(-26f, 0f, 9.81f, t))
 
         // Immediate extra shakes during cooldown must NOT re-trigger
@@ -60,6 +60,63 @@ class ShakeDetectorEngineTest {
         t += 1200L
         assertFalse(engine.onSample(26f, 0f, 9.81f, t))
         t += 180L
+        assertTrue(engine.onSample(-26f, 0f, 9.81f, t))
+    }
+
+    @Test
+    fun sameDirectionBouncesDoNotTrigger() {
+        val engine = ShakeDetectorEngine(initialSensitivity = 0.8f)
+        var t = warmUpGravity(engine)
+
+        // Two impacts in the same direction (+Z / mattress bounce without opposite reversal)
+        assertFalse(engine.onSample(0f, 0f, 34f, t))
+        t += 160L
+        assertFalse(engine.onSample(0f, 0f, 34f, t))
+        t += 160L
+        assertFalse(engine.onSample(0f, 0f, 32f, t))
+    }
+
+    @Test
+    fun droppingPhoneOntoBedWithBounceDoesNotTrigger() {
+        val engine = ShakeDetectorEngine(initialSensitivity = 0.8f)
+        var t = warmUpGravity(engine)
+
+        // 1. Sustained free-fall (~140 ms at ~0.5 m/s² total acceleration)
+        repeat(8) {
+            assertFalse(engine.onSample(0.2f, -0.3f, 0.3f, t))
+            t += 20L
+        }
+
+        // 2. Mattress landing impact (+28 m/s² along Z)
+        assertFalse(engine.onSample(2f, 1f, 34f, t))
+        t += 160L
+
+        // 3. Mattress rebound in opposite direction (-25 m/s² along Z) -> still locked out!
+        assertFalse(engine.onSample(-2f, -1f, -22f, t))
+        t += 180L
+
+        // 4. Secondary settling bounce -> still locked out!
+        assertFalse(engine.onSample(1f, 0f, 28f, t))
+
+        // 5. After lockout expires (> 900 ms) and gravity settles, intentional shake works again!
+        t += 1000L
+        t = warmUpGravity(engine, startTimeMs = t)
+        assertFalse(engine.onSample(26f, 0f, 9.81f, t))
+        t += 160L
+        assertTrue(engine.onSample(-26f, 0f, 9.81f, t))
+    }
+
+    @Test
+    fun briefZeroCrossingDoesNotPreventIntentionalShake() {
+        val engine = ShakeDetectorEngine(initialSensitivity = 0.6f)
+        var t = warmUpGravity(engine)
+
+        // Single brief 20 ms near-zero sample (NOT sustained free-fall)
+        assertFalse(engine.onSample(0f, 0f, 1.5f, t))
+        t += 20L
+        // Immediately followed by intentional back-and-forth shake -> SHOULD trigger
+        assertFalse(engine.onSample(26f, 0f, 9.81f, t))
+        t += 160L
         assertTrue(engine.onSample(-26f, 0f, 9.81f, t))
     }
 

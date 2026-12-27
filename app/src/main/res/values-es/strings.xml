@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shakely</string>
+    <string name="app_subtitle">Agita dos veces para alternar</string>
+
+    <!-- Notification channel & ongoing notification -->
+    <string name="notification_channel_name">Detección de agitación</string>
+    <string name="notification_channel_description">Mantiene activa la detección para encender o apagar la linterna agitando el teléfono.</string>
+    <string name="notification_title_on">Shakely • Linterna encendida</string>
+    <string name="notification_title_off">Shakely activo</string>
+    <string name="notification_text_on">Agita dos veces o toca el botón para apagarla.</string>
+    <string name="notification_text_off">Agita el teléfono dos veces rápido para encender la linterna.</string>
+    <string name="notification_text_auto_off">Apagado automático en %1$s • Agita para apagar</string>
+    <string name="notification_action_turn_on">Encender</string>
+    <string name="notification_action_turn_off">Apagar</string>
+    <string name="notification_action_stop">Detener</string>
+
+    <!-- Top bar & status -->
+    <string name="status_paused">Pausado</string>
+    <string name="status_battery">Batería</string>
+    <string name="status_active">Activo</string>
+    <string name="cd_about_sheet">Acerca de, novedades y créditos</string>
+
+    <!-- Banners & errors -->
+    <string name="error_no_flash_title">Sin flash LED detectado</string>
+    <string name="error_torch_title">Aviso de linterna</string>
+    <string name="error_no_flash_body">Este dispositivo no reporta un flash LED compatible.</string>
+    <string name="error_torch_in_use">La linterna está siendo usada por otra aplicación (por ejemplo, la cámara).</string>
+    <string name="error_camera_access">No se pudo acceder al flash de la cámara.</string>
+    <string name="error_no_led">Este dispositivo no cuenta con flash LED.</string>
+    <string name="error_toggle_failed">No se pudo cambiar el estado de la linterna.</string>
+    <string name="error_flash_unavailable">Flash no disponible en este dispositivo.</string>
+    <string name="btn_close">Cerrar</string>
+
+    <string name="notif_banner_title">Permiso de notificaciones recomendado</string>
+    <string name="notif_banner_body">Permite notificaciones para mantener el sensor activo en segundo plano y encender con la pantalla bloqueada.</string>
+    <string name="notif_banner_action">Permitir</string>
+
+    <string name="battery_banner_title">Protección de batería pendiente</string>
+    <string name="battery_banner_body">Android puede detener el sensor al bloquear la pantalla. Toca el botón y elige Batería → Sin restricciones.</string>
+    <string name="battery_banner_action">Quitar restricción</string>
+
+    <!-- Hero flashlight control -->
+    <string name="torch_on">Linterna encendida</string>
+    <string name="torch_off">Linterna apagada</string>
+    <string name="cd_turn_off_torch">Apagar linterna</string>
+    <string name="cd_turn_on_torch">Encender linterna</string>
+    <string name="auto_off_countdown">Se apaga en %1$s</string>
+    <string name="btn_reset_timer">Reiniciar</string>
+    <string name="cd_reset_timer">Reiniciar temporizador</string>
+
+    <!-- Shake detection & sensitivity -->
+    <string name="shake_detection_title">Detección al agitar</string>
+    <string name="shake_detection_subtitle">Activa en segundo plano y pantalla apagada • Anti-caídas activo</string>
+    <string name="sensitivity_title">Sensibilidad</string>
+    <string name="sensitivity_strong">Agitar fuerte</string>
+    <string name="sensitivity_gentle">Agitar suave</string>
+    <string name="sensitivity_very_low">Muy baja</string>
+    <string name="sensitivity_low">Baja</string>
+    <string name="sensitivity_medium">Media</string>
+    <string name="sensitivity_high">Alta</string>
+    <string name="sensitivity_very_high">Muy alta</string>
+    <string name="btn_calibrate">Calibrar agitando el teléfono</string>
+
+    <!-- Auto-off & preferences -->
+    <string name="auto_off_title">Apagado automático</string>
+    <string name="auto_off_subtitle">Ahorra batería si olvidas apagar la linterna</string>
+    <string name="auto_off_disabled">Desactivado</string>
+    <string name="auto_off_minutes">%1$d min</string>
+
+    <string name="pocket_title">Protección de bolsillo</string>
+    <string name="pocket_subtitle">Evita encender la linterna dentro del bolsillo o mochila</string>
+    <string name="vibration_title">Vibración al alternar</string>
+    <string name="vibration_subtitle">Confirmación táctil al encender o apagar</string>
+    <string name="boot_title">Iniciar al encender el teléfono</string>
+    <string name="boot_subtitle">Reactiva la detección automáticamente tras reiniciar</string>
+
+    <!-- Calibrator dialog -->
+    <string name="cal_title">Calibrar agitación</string>
+    <string name="cal_desc">Agita el teléfono como quieres encender la linterna. La linterna queda en pausa mientras pruebas.</string>
+    <string name="cal_live_sensor">Sensor en vivo</string>
+    <string name="cal_waiting_title">Esperando tu agitación...</string>
+    <string name="cal_waiting_subtitle">Mueve la muñeca con firmeza para detectar tu nivel</string>
+    <string name="cal_detected_level">Nivel detectado: %1$s (%2$d%%)</string>
+    <string name="cal_peak_force">Fuerza pico medida: %1$.1f m/s²</string>
+    <string name="cal_comparison">Actual: %1$s (%2$d%%) → Nuevo: %3$s (%4$d%%)</string>
+    <string name="cal_try_again">Probar otra vez</string>
+    <string name="cal_save_level">Guardar nivel</string>
+    <string name="btn_cancel">Cancelar</string>
+
+    <!-- Credits & Changelog -->
+    <string name="release_date_current">26 dic 2026</string>
+    <string name="credits_line">Creada por betitogc2 • Desarrollada con IA</string>
+    <string name="whats_new">Novedades</string>
+    <string name="cd_open_about">Abrir novedades y créditos</string>
+    <string name="about_credits_title">Créditos</string>
+    <string name="about_privacy_line">100% local en tu dispositivo • Sin anuncios ni rastreo</string>
+    <string name="about_changelog_title">Historial de cambios</string>
+    <string name="cl_130_1">Protección anti-caídas integrada: detecta caída libre sostenida y exige agitado real de ida y vuelta para no encenderse al dejar caer el celular en la cama o sillón.</string>
+    <string name="cl_130_2">Soporte completo para inglés y español siguiendo automáticamente el idioma de tu teléfono.</string>
+    <string name="cl_120_1">Rediseño completo homologado con soporte automático para modo claro y oscuro según tu teléfono.</string>
+    <string name="cl_120_2">Edge-to-Edge nativo con contraste adaptativo en barra de estado y navegación.</string>
+    <string name="cl_120_3">Alerta inteligente en vivo si Android mantiene restricciones de batería sobre Shakely.</string>
+    <string name="cl_120_4">Nuevo apartado de historial de cambios, fecha y créditos.</string>
+    <string name="cl_120_5">Mejoras de fluidez táctil y respeto a la configuración de reducir animaciones.</string>
+    <string name="cl_112_1">El diálogo de calibración evita cierres accidentales al tocar fuera mientras agitas el teléfono.</string>
+    <string name="cl_111_1">Bloqueo en orientación vertical para evitar giros molestos al agitar el dispositivo.</string>
+    <string name="cl_110_1">Nuevo calibrador interactivo de agitación en vivo (m/s²) para ajustar tu sensibilidad ideal.</string>
+    <string name="cl_100_1">Lanzamiento inicial de Shakely: linterna por doble agitación en segundo plano, protección de bolsillo, temporizador y vibración.</string>
+</resources>

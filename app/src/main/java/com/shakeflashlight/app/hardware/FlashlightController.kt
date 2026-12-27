@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class FlashlightController(context: Context) {
 
-    private val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+    private val appContext = context.applicationContext
+    private val cameraManager = appContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var torchCameraId: String? = findTorchCameraId()
@@ -37,7 +38,7 @@ class FlashlightController(context: Context) {
         override fun onTorchModeUnavailable(cameraId: String) {
             if (cameraId == torchCameraId) {
                 _isTorchOn.value = false
-                _lastError.value = "La linterna está siendo usada por otra aplicación (por ejemplo, la cámara)."
+                _lastError.value = appContext.getString(com.shakeflashlight.app.R.string.error_torch_in_use)
             }
         }
     }
@@ -61,7 +62,7 @@ class FlashlightController(context: Context) {
                 chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
             }
         } catch (e: CameraAccessException) {
-            _lastError.value = "No se pudo acceder al flash de la cámara."
+            _lastError.value = appContext.getString(com.shakeflashlight.app.R.string.error_camera_access)
             null
         }
     }
@@ -72,7 +73,7 @@ class FlashlightController(context: Context) {
             _hasFlash.value = torchCameraId != null
         }
         val cameraId = torchCameraId ?: run {
-            _lastError.value = "Este dispositivo no cuenta con flash LED."
+            _lastError.value = appContext.getString(com.shakeflashlight.app.R.string.error_no_led)
             return false
         }
 
@@ -82,10 +83,10 @@ class FlashlightController(context: Context) {
             _lastError.value = null
             true
         } catch (e: CameraAccessException) {
-            _lastError.value = "No se pudo cambiar el estado de la linterna."
+            _lastError.value = appContext.getString(com.shakeflashlight.app.R.string.error_toggle_failed)
             false
         } catch (e: IllegalArgumentException) {
-            _lastError.value = "Flash no disponible en este dispositivo."
+            _lastError.value = appContext.getString(com.shakeflashlight.app.R.string.error_flash_unavailable)
             false
         }
     }

@@ -80,12 +80,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shakeflashlight.app.R
 import com.shakeflashlight.app.data.PreferencesRepository
 import com.shakeflashlight.app.data.UserSettings
 import com.shakeflashlight.app.ui.theme.AppTheme
@@ -143,13 +145,13 @@ fun FlashlightScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Shakely",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Agita dos veces para alternar",
+                            text = stringResource(R.string.app_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -160,17 +162,19 @@ fun FlashlightScreen(
                 actions = {
                     ServiceStatusPill(
                         isActive = isServiceRunning && isIgnoringBatteryOptimizations,
-                        label = when {
-                            !isServiceRunning -> "Pausado"
-                            !isIgnoringBatteryOptimizations -> "Batería"
-                            else -> "Activo"
-                        },
+                        label = stringResource(
+                            when {
+                                !isServiceRunning -> R.string.status_paused
+                                !isIgnoringBatteryOptimizations -> R.string.status_battery
+                                else -> R.string.status_active
+                            }
+                        ),
                         isWarning = isServiceRunning && !isIgnoringBatteryOptimizations
                     )
                     IconButton(onClick = { showAboutSheet = true }) {
                         Icon(
                             imageVector = Icons.Rounded.Info,
-                            contentDescription = "Acerca de, novedades y créditos"
+                            contentDescription = stringResource(R.string.cd_about_sheet)
                         )
                     }
                 }
@@ -199,9 +203,9 @@ fun FlashlightScreen(
                         contentColor = colorScheme.onErrorContainer,
                         actionContainerColor = colorScheme.error,
                         actionContentColor = colorScheme.onError,
-                        title = if (!hasFlash) "Sin flash LED detectado" else "Aviso de linterna",
-                        message = lastError ?: "Este dispositivo no reporta un flash LED compatible.",
-                        actionLabel = if (lastError != null) "Cerrar" else null,
+                        title = stringResource(if (!hasFlash) R.string.error_no_flash_title else R.string.error_torch_title),
+                        message = lastError ?: stringResource(R.string.error_no_flash_body),
+                        actionLabel = if (lastError != null) stringResource(R.string.btn_close) else null,
                         onAction = onDismissError
                     )
                 }
@@ -216,9 +220,9 @@ fun FlashlightScreen(
                         contentColor = semantic.onWarningContainer,
                         actionContainerColor = semantic.warning,
                         actionContentColor = semantic.onWarning,
-                        title = "Permiso de notificaciones recomendado",
-                        message = "Permite notificaciones para mantener el sensor activo en segundo plano y encender con la pantalla bloqueada.",
-                        actionLabel = "Permitir",
+                        title = stringResource(R.string.notif_banner_title),
+                        message = stringResource(R.string.notif_banner_body),
+                        actionLabel = stringResource(R.string.notif_banner_action),
                         onAction = onRequestNotificationPermission
                     )
                 }
@@ -233,9 +237,9 @@ fun FlashlightScreen(
                         contentColor = colorScheme.onErrorContainer,
                         actionContainerColor = colorScheme.error,
                         actionContentColor = colorScheme.onError,
-                        title = "Protección de batería pendiente",
-                        message = "Android puede detener el sensor al bloquear la pantalla. Toca el botón y elige Batería → Sin restricciones.",
-                        actionLabel = "Quitar restricción",
+                        title = stringResource(R.string.battery_banner_title),
+                        message = stringResource(R.string.battery_banner_body),
+                        actionLabel = stringResource(R.string.battery_banner_action),
                         onAction = onOpenBatterySettings
                     )
                 }
@@ -259,7 +263,7 @@ fun FlashlightScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = if (isTorchOn) "Linterna encendida" else "Linterna apagada",
+                        text = stringResource(if (isTorchOn) R.string.torch_on else R.string.torch_off),
                         style = MaterialTheme.typography.titleMedium,
                         color = if (isTorchOn) colorScheme.primary else colorScheme.onSurfaceVariant
                     )
@@ -289,7 +293,7 @@ fun FlashlightScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Se apaga en ${formatCountdown(seconds)}",
+                                    text = stringResource(R.string.auto_off_countdown, formatCountdown(seconds)),
                                     style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                     color = colorScheme.onPrimaryContainer
                                 )
@@ -297,13 +301,13 @@ fun FlashlightScreen(
                                 TextButton(onClick = onResetAutoOffTimer) {
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
-                                        contentDescription = "Reiniciar temporizador",
+                                        contentDescription = stringResource(R.string.cd_reset_timer),
                                         tint = colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = "Reiniciar",
+                                        text = stringResource(R.string.btn_reset_timer),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colorScheme.onPrimaryContainer
                                     )
@@ -320,8 +324,8 @@ fun FlashlightScreen(
                     SettingSwitchRow(
                         icon = Icons.Rounded.ScreenRotationAlt,
                         iconTint = if (settings.shakeDetectionEnabled) semantic.success else colorScheme.onSurfaceVariant,
-                        title = "Detección al agitar",
-                        subtitle = "Activa en segundo plano y con pantalla apagada",
+                        title = stringResource(R.string.shake_detection_title),
+                        subtitle = stringResource(R.string.shake_detection_subtitle),
                         checked = settings.shakeDetectionEnabled,
                         checkedTrackColor = semantic.success,
                         checkedThumbColor = semantic.onSuccess,
@@ -339,7 +343,7 @@ fun FlashlightScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Sensibilidad",
+                            text = stringResource(R.string.sensitivity_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = colorScheme.onSurface
                         )
@@ -372,12 +376,12 @@ fun FlashlightScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Agitar fuerte",
+                            text = stringResource(R.string.sensitivity_strong),
                             style = MaterialTheme.typography.labelSmall,
                             color = colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "Agitar suave",
+                            text = stringResource(R.string.sensitivity_gentle),
                             style = MaterialTheme.typography.labelSmall,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -404,7 +408,7 @@ fun FlashlightScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Calibrar agitando el teléfono",
+                            text = stringResource(R.string.btn_calibrate),
                             color = colorScheme.primary,
                             style = MaterialTheme.typography.labelLarge
                         )
@@ -425,12 +429,12 @@ fun FlashlightScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "Apagado automático",
+                                text = stringResource(R.string.auto_off_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = colorScheme.onSurface
                             )
                             Text(
-                                text = "Ahorra batería si olvidas apagar la linterna",
+                                text = stringResource(R.string.auto_off_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colorScheme.onSurfaceVariant
                             )
@@ -479,8 +483,8 @@ fun FlashlightScreen(
                     SettingSwitchRow(
                         icon = Icons.Rounded.Shield,
                         iconTint = if (settings.pocketDetectionEnabled) semantic.success else colorScheme.onSurfaceVariant,
-                        title = "Protección de bolsillo",
-                        subtitle = "Evita encender la linterna dentro del bolsillo o mochila",
+                        title = stringResource(R.string.pocket_title),
+                        subtitle = stringResource(R.string.pocket_subtitle),
                         checked = settings.pocketDetectionEnabled,
                         checkedTrackColor = semantic.success,
                         checkedThumbColor = semantic.onSuccess,
@@ -495,8 +499,8 @@ fun FlashlightScreen(
                     SettingSwitchRow(
                         icon = Icons.Rounded.Vibration,
                         iconTint = colorScheme.primary,
-                        title = "Vibración al alternar",
-                        subtitle = "Confirmación táctil al encender o apagar",
+                        title = stringResource(R.string.vibration_title),
+                        subtitle = stringResource(R.string.vibration_subtitle),
                         checked = settings.vibrationEnabled,
                         checkedTrackColor = colorScheme.primary,
                         checkedThumbColor = colorScheme.onPrimary,
@@ -511,8 +515,8 @@ fun FlashlightScreen(
                     SettingSwitchRow(
                         icon = Icons.Rounded.PowerSettingsNew,
                         iconTint = colorScheme.onSurfaceVariant,
-                        title = "Iniciar al encender el teléfono",
-                        subtitle = "Reactiva la detección automáticamente tras reiniciar",
+                        title = stringResource(R.string.boot_title),
+                        subtitle = stringResource(R.string.boot_subtitle),
                         checked = settings.startOnBoot,
                         checkedTrackColor = colorScheme.primary,
                         checkedThumbColor = colorScheme.onPrimary,
@@ -539,13 +543,13 @@ fun FlashlightScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Shakely $SHAKELY_VERSION_LABEL • $SHAKELY_RELEASE_DATE",
+                                text = "${stringResource(R.string.app_name)} $SHAKELY_VERSION_LABEL • ${stringResource(R.string.release_date_current)}",
                                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                 color = colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Creada por betitogc2 • Desarrollada con IA",
+                                text = stringResource(R.string.credits_line),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colorScheme.onSurfaceVariant
                             )
@@ -553,13 +557,13 @@ fun FlashlightScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "Novedades",
+                                text = stringResource(R.string.whats_new),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colorScheme.primary
                             )
                             Icon(
                                 imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = "Abrir novedades y créditos",
+                                contentDescription = stringResource(R.string.cd_open_about),
                                 tint = colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -692,6 +696,8 @@ private fun FlashlightPowerButton(
                 .background(colorScheme.primaryContainer)
         )
 
+        val torchActionDesc = stringResource(if (isTorchOn) R.string.cd_turn_off_torch else R.string.cd_turn_on_torch)
+
         // Tactile circular power button
         Surface(
             shape = CircleShape,
@@ -710,7 +716,7 @@ private fun FlashlightPowerButton(
                 )
                 .clip(CircleShape)
                 .semantics {
-                    contentDescription = if (isTorchOn) "Apagar linterna" else "Encender linterna"
+                    contentDescription = torchActionDesc
                 }
                 .clickable(
                     enabled = enabled,
@@ -859,21 +865,25 @@ private fun AlertBanner(
     }
 }
 
+@Composable
 internal fun sensitivityLabel(value: Float): String {
-    return when {
-        value < 0.25f -> "Muy baja"
-        value < 0.45f -> "Baja"
-        value < 0.65f -> "Media"
-        value < 0.85f -> "Alta"
-        else -> "Muy alta"
-    }
+    return stringResource(
+        when {
+            value < 0.25f -> R.string.sensitivity_very_low
+            value < 0.45f -> R.string.sensitivity_low
+            value < 0.65f -> R.string.sensitivity_medium
+            value < 0.85f -> R.string.sensitivity_high
+            else -> R.string.sensitivity_very_high
+        }
+    )
 }
 
+@Composable
 private fun formatAutoOffOption(seconds: Int): String {
-    return when (seconds) {
-        0 -> "Desactivado"
-        60 -> "1 min"
-        else -> "${seconds / 60} min"
+    return if (seconds == 0) {
+        stringResource(R.string.auto_off_disabled)
+    } else {
+        stringResource(R.string.auto_off_minutes, seconds / 60)
     }
 }
 
